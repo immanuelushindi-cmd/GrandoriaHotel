@@ -1,0 +1,50 @@
+# Grandoria Hotel — Django Setup Guide
+# =====================================
+# Run these commands one by one in your terminal inside the GrandoriaHotel folder
+
+# STEP 1 — Install dependencies
+pip install django pillow
+
+# STEP 2 — Move YOUR assets folder
+# Take the "assets" folder from your Bootstrap template
+# and move it to:  GrandoriaHotel/static/assets/
+# So the path looks like:  GrandoriaHotel/static/assets/css/main.css
+
+# STEP 3 — Copy the new Django files into your project
+# Replace your existing files with the ones from this download:
+#   grandapp/models.py
+#   grandapp/views.py
+#   grandapp/urls.py
+#   grandapp/admin.py
+#   grandapp/apps.py
+#   GrandoriaHotel/urls.py
+#   GrandoriaHotel/settings.py
+#   templates/  (entire folder — replace all files)
+
+# STEP 4 — Run migrations
+python manage.py makemigrations
+python manage.py migrate
+
+# STEP 5 — Create admin user
+python manage.py createsuperuser
+# Enter username, email, password when prompted
+
+# STEP 6 — Run the server
+python manage.py runserver
+
+# STEP 7 — Add rooms
+# Go to: http://127.0.0.1:8000/admin
+# Log in with your superuser credentials
+# Click "Rooms" → "Add Room"
+# Fill in: name, type, price, description, capacity, image
+# Tick "Is available" and "Is featured"
+# Click Save
+
+# STEP 8 — View your site
+# Home:     http://127.0.0.1:8000/
+# Rooms:    http://127.0.0.1:8000/rooms/
+# Booking:  http://127.0.0.1:8000/booking/
+# Contact:  http://127.0.0.1:8000/contact/
+# Admin:    http://127.0.0.1:8000/admin/
+
+# ✅ That's it! Your hotel site is fully connected to Django.

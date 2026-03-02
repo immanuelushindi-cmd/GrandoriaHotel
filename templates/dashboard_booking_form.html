@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Edit Booking - Grandoria Hotel{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block extra_css %}
+<style>
+  .form-section { padding: 60px 0; }
+  .form-card {
+    background: #fff; border-radius: 12px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08); padding: 40px;
+  }
+  .form-card h3 {
+    font-size: 22px; font-weight: 700; color: #2c2c2c;
+    margin-bottom: 30px; padding-bottom: 16px;
+    border-bottom: 2px solid #f0f0f0;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .form-card h3 i { color: #c9a96e; }
+  .form-label { font-weight: 500; color: #444; margin-bottom: 6px; font-size: 14px; }
+  .form-control, .form-select {
+    border: 1px solid #e0e0e0; border-radius: 8px;
+    padding: 10px 14px; font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .form-control:focus, .form-select:focus {
+    border-color: #c9a96e;
+    box-shadow: 0 0 0 3px rgba(201,169,110,0.15);
+  }
+  .info-box {
+    background: #fdf8f0; border-left: 4px solid #c9a96e;
+    border-radius: 8px; padding: 16px 20px; margin-bottom: 28px;
+  }
+  .info-box p { margin: 0; font-size: 14px; color: #555; }
+  .info-box strong { color: #2c2c2c; }
+  .btn-save {
+    background: #c9a96e; color: #fff; border: none;
+    padding: 12px 32px; border-radius: 8px; font-size: 15px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 8px; transition: background 0.2s;
+  }
+  .btn-save:hover { background: #b8924f; color: #fff; }
+  .btn-back {
+    background: #2c2c2c; color: #fff; border: none;
+    padding: 12px 24px; border-radius: 8px; font-size: 15px;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    transition: background 0.2s;
+  }
+  .btn-back:hover { background: #444; color: #fff; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+  <div class="page-title light-background">
+    <div class="container d-lg-flex justify-content-between align-items-center">
+      <h1 class="mb-2 mb-lg-0">Edit Booking</h1>
+      <nav class="breadcrumbs">
+        <ol>
+          <li><a href="{% url 'home' %}">Home</a></li>
+          <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+          <li class="current">Edit Booking</li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+
+  <section class="form-section">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="form-card">
+            <h3><i class="bi bi-calendar-check"></i> Booking #{{ booking.pk }}</h3>
+
+            <!-- Guest info summary -->
+            <div class="info-box">
+              <p><strong>Guest:</strong> {{ booking.guest_name }} &nbsp;|&nbsp;
+                 <strong>Email:</strong> {{ booking.guest_email }} &nbsp;|&nbsp;
+                 <strong>Room:</strong> {{ booking.room.name }}</p>
+              <p class="mt-1"><strong>Booked on:</strong> {{ booking.created_at|date:"M d, Y" }}
+                {% if booking.phone %}&nbsp;|&nbsp;<strong>Phone:</strong> {{ booking.phone }}{% endif %}
+              </p>
+            </div>
+
+            <form method="POST">
+              {% csrf_token %}
+
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label class="form-label">Check-in Date</label>
+                  <input type="date" name="check_in" class="form-control"
+                    value="{{ booking.check_in|date:'Y-m-d' }}" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Check-out Date</label>
+                  <input type="date" name="check_out" class="form-control"
+                    value="{{ booking.check_out|date:'Y-m-d' }}" required>
+                </div>
+              </div>
+
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label class="form-label">Number of Guests</label>
+                  <input type="number" name="guest_count" class="form-control"
+                    value="{{ booking.guest_count }}" min="1" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Booking Status</label>
+                  <select name="status" class="form-select">
+                    <option value="pending"   {% if booking.status == 'pending'   %}selected{% endif %}>Pending</option>
+                    <option value="confirmed" {% if booking.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                    <option value="cancelled" {% if booking.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                    <option value="completed" {% if booking.status == 'completed' %}selected{% endif %}>Completed</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label">Special Requests</label>
+                <textarea name="special_requests" class="form-control" rows="3"
+                  placeholder="Any special requirements...">{{ booking.special_requests }}</textarea>
+              </div>
+
+              <div class="d-flex gap-3 mt-4">
+                <button type="submit" class="btn-save">
+                  <i class="bi bi-check-lg"></i> Save Changes
+                </button>
+                <a href="{% url 'dashboard' %}#bookings-tab" class="btn-back">
+                  <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
+              </div>
+
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+{% endblock %}

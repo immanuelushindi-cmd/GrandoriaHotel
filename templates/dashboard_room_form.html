@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if room %}Edit Room{% else %}Add Room{% endif %} - Grandoria Hotel{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block extra_css %}
+<style>
+  .form-section { padding: 60px 0; }
+  .form-card {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+    padding: 40px;
+  }
+  .form-card h3 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #2c2c2c;
+    margin-bottom: 30px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #f0f0f0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .form-card h3 i { color: #c9a96e; }
+  .form-label { font-weight: 500; color: #444; margin-bottom: 6px; font-size: 14px; }
+  .form-control, .form-select {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .form-control:focus, .form-select:focus {
+    border-color: #c9a96e;
+    box-shadow: 0 0 0 3px rgba(201,169,110,0.15);
+  }
+  .form-check-input:checked { background-color: #c9a96e; border-color: #c9a96e; }
+  .btn-save {
+    background: #c9a96e; color: #fff; border: none;
+    padding: 12px 32px; border-radius: 8px;
+    font-size: 15px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: background 0.2s;
+  }
+  .btn-save:hover { background: #b8924f; color: #fff; }
+  .btn-back {
+    background: #2c2c2c; color: #fff; border: none;
+    padding: 12px 24px; border-radius: 8px;
+    font-size: 15px; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: background 0.2s;
+  }
+  .btn-back:hover { background: #444; color: #fff; }
+  .toggle-group {
+    background: #f9f9f9;
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .toggle-group label { font-weight: 500; color: #444; margin: 0; }
+  .form-switch .form-check-input { width: 44px; height: 24px; cursor: pointer; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+  <!-- Page Title -->
+  <div class="page-title light-background">
+    <div class="container d-lg-flex justify-content-between align-items-center">
+      <h1 class="mb-2 mb-lg-0">{% if room %}Edit Room{% else %}Add New Room{% endif %}</h1>
+      <nav class="breadcrumbs">
+        <ol>
+          <li><a href="{% url 'home' %}">Home</a></li>
+          <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+          <li class="current">{% if room %}Edit Room{% else %}Add Room{% endif %}</li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+
+  <section class="form-section">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-8">
+          <div class="form-card">
+            <h3>
+              <i class="bi bi-door-open"></i>
+              {% if room %}Edit: {{ room.name }}{% else %}New Room Details{% endif %}
+            </h3>
+
+            <form method="POST">
+              {% csrf_token %}
+
+              <!-- Room Name -->
+              <div class="mb-4">
+                <label class="form-label">Room Name <span class="text-danger">*</span></label>
+                <input type="text" name="name" class="form-control"
+                  placeholder="e.g. Deluxe Ocean Suite"
+                  value="{% if room %}{{ room.name }}{% endif %}" required>
+              </div>
+
+              <div class="row g-3 mb-4">
+                <!-- Room Type -->
+                <div class="col-md-6">
+                  <label class="form-label">Room Type <span class="text-danger">*</span></label>
+                  <select name="room_type" class="form-select" required>
+                    <option value="">Select type...</option>
+                    <option value="standard" {% if room and room.room_type == 'standard' %}selected{% endif %}>Standard</option>
+                    <option value="deluxe"   {% if room and room.room_type == 'deluxe'   %}selected{% endif %}>Deluxe</option>
+                    <option value="suite"    {% if room and room.room_type == 'suite'    %}selected{% endif %}>Suite</option>
+                    <option value="presidential" {% if room and room.room_type == 'presidential' %}selected{% endif %}>Presidential</option>
+                    <option value="family"   {% if room and room.room_type == 'family'   %}selected{% endif %}>Family</option>
+                    <option value="executive" {% if room and room.room_type == 'executive' %}selected{% endif %}>Executive</option>
+                  </select>
+                </div>
+
+                <!-- View Type -->
+                <div class="col-md-6">
+                  <label class="form-label">View Type</label>
+                  <select name="view_type" class="form-select">
+                    <option value="">No specific view</option>
+                    <option value="ocean"    {% if room and room.view_type == 'ocean'    %}selected{% endif %}>Ocean View</option>
+                    <option value="city"     {% if room and room.view_type == 'city'     %}selected{% endif %}>City View</option>
+                    <option value="garden"   {% if room and room.view_type == 'garden'   %}selected{% endif %}>Garden View</option>
+                    <option value="pool"     {% if room and room.view_type == 'pool'     %}selected{% endif %}>Pool View</option>
+                    <option value="mountain" {% if room and room.view_type == 'mountain' %}selected{% endif %}>Mountain View</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row g-3 mb-4">
+                <!-- Price -->
+                <div class="col-md-6">
+                  <label class="form-label">Price Per Night ($) <span class="text-danger">*</span></label>
+                  <input type="number" name="price_per_night" class="form-control"
+                    placeholder="e.g. 299.00" step="0.01" min="0"
+                    value="{% if room %}{{ room.price_per_night }}{% endif %}" required>
+                </div>
+
+                <!-- Capacity -->
+                <div class="col-md-3">
+                  <label class="form-label">Capacity (guests) <span class="text-danger">*</span></label>
+                  <input type="number" name="capacity" class="form-control"
+                    placeholder="e.g. 2" min="1" max="20"
+                    value="{% if room %}{{ room.capacity }}{% else %}2{% endif %}" required>
+                </div>
+
+                <!-- Size -->
+                <div class="col-md-3">
+                  <label class="form-label">Size (sq ft)</label>
+                  <input type="number" name="size_sqft" class="form-control"
+                    placeholder="e.g. 450" min="0"
+                    value="{% if room %}{{ room.size_sqft }}{% endif %}">
+                </div>
+              </div>
+
+              <!-- Description -->
+              <div class="mb-4">
+                <label class="form-label">Description <span class="text-danger">*</span></label>
+                <textarea name="description" class="form-control" rows="4"
+                  placeholder="Describe the room — views, features, atmosphere..."
+                  required>{% if room %}{{ room.description }}{% endif %}</textarea>
+              </div>
+
+              <!-- Toggles -->
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <div class="toggle-group">
+                    <label for="is_available">Available for Booking</label>
+                    <div class="form-check form-switch mb-0">
+                      <input class="form-check-input" type="checkbox" id="is_available"
+                        name="is_available"
+                        {% if not room or room.is_available %}checked{% endif %}>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="toggle-group">
+                    <label for="is_featured">Featured on Homepage</label>
+                    <div class="form-check form-switch mb-0">
+                      <input class="form-check-input" type="checkbox" id="is_featured"
+                        name="is_featured"
+                        {% if room and room.is_featured %}checked{% endif %}>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Buttons -->
+              <div class="d-flex gap-3 mt-4">
+                <button type="submit" class="btn-save">
+                  <i class="bi bi-check-lg"></i>
+                  {% if room %}Save Changes{% else %}Add Room{% endif %}
+                </button>
+                <a href="{% url 'dashboard' %}" class="btn-back">
+                  <i class="bi bi-arrow-left"></i> Back to Dashboard
+                </a>
+              </div>
+
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+{% endblock %}

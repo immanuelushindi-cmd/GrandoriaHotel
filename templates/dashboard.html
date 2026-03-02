@@ -1,0 +1,430 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Management Dashboard - Grandoria Hotel{% endblock %}
+{% block body_class %}dashboard-page{% endblock %}
+
+{% block extra_css %}
+<style>
+  .dashboard-section { padding: 60px 0; }
+
+  /* Stats cards */
+  .stat-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 28px 24px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    transition: transform 0.2s;
+    border-left: 4px solid var(--accent-color, #c9a96e);
+    height: 100%;
+  }
+  .stat-card:hover { transform: translateY(-3px); }
+  .stat-icon {
+    width: 58px; height: 58px;
+    border-radius: 50%;
+    background: var(--accent-color, #c9a96e);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .stat-icon i { font-size: 24px; color: #fff; }
+  .stat-info h3 { font-size: 32px; font-weight: 700; margin: 0; color: #2c2c2c; }
+  .stat-info p { margin: 0; color: #888; font-size: 14px; }
+
+  /* Tab nav */
+  .dashboard-tabs .nav-link {
+    color: #555;
+    font-weight: 500;
+    padding: 12px 24px;
+    border-radius: 0;
+    border-bottom: 3px solid transparent;
+  }
+  .dashboard-tabs .nav-link.active {
+    color: var(--accent-color, #c9a96e);
+    border-bottom: 3px solid var(--accent-color, #c9a96e);
+    background: none;
+  }
+  .dashboard-tabs { border-bottom: 1px solid #dee2e6; margin-bottom: 30px; }
+
+  /* Table styling */
+  .dashboard-table { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+  .dashboard-table thead th {
+    background: #2c2c2c;
+    color: #fff;
+    font-weight: 500;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 14px 16px;
+    border: none;
+  }
+  .dashboard-table tbody tr { transition: background 0.15s; }
+  .dashboard-table tbody tr:hover { background: #fdf8f0; }
+  .dashboard-table tbody td { padding: 14px 16px; vertical-align: middle; border-color: #f0f0f0; }
+
+  /* Badges */
+  .badge-available { background: #d4edda; color: #155724; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+  .badge-unavailable { background: #f8d7da; color: #721c24; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+  .badge-pending { background: #fff3cd; color: #856404; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+  .badge-confirmed { background: #d4edda; color: #155724; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+  .badge-cancelled { background: #f8d7da; color: #721c24; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+  .badge-completed { background: #cce5ff; color: #004085; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+  .badge-unread { background: #fff3cd; color: #856404; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+  .badge-read { background: #e2e3e5; color: #495057; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+
+  /* Action buttons */
+  .btn-edit {
+    background: #c9a96e; color: #fff; border: none;
+    padding: 6px 14px; border-radius: 6px; font-size: 13px;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    transition: background 0.2s;
+  }
+  .btn-edit:hover { background: #b8924f; color: #fff; }
+  .btn-delete {
+    background: #dc3545; color: #fff; border: none;
+    padding: 6px 14px; border-radius: 6px; font-size: 13px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: background 0.2s;
+  }
+  .btn-delete:hover { background: #b02a37; }
+
+  /* Add room button */
+  .btn-add {
+    background: #2c2c2c; color: #fff; border: none;
+    padding: 10px 22px; border-radius: 8px; font-size: 14px;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    transition: background 0.2s;
+  }
+  .btn-add:hover { background: #c9a96e; color: #fff; }
+
+  /* Message preview */
+  .message-preview { max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #666; font-size: 13px; }
+
+  /* Empty state */
+  .empty-state { text-align: center; padding: 60px 20px; color: #aaa; }
+  .empty-state i { font-size: 48px; display: block; margin-bottom: 12px; }
+
+  /* Delete modal */
+  .modal-header { background: #2c2c2c; color: #fff; }
+  .modal-header .btn-close { filter: invert(1); }
+</style>
+{% endblock %}
+
+{% block content %}
+
+  <!-- Page Title -->
+  <div class="page-title light-background">
+    <div class="container d-lg-flex justify-content-between align-items-center">
+      <h1 class="mb-2 mb-lg-0">Management Dashboard</h1>
+      <nav class="breadcrumbs">
+        <ol>
+          <li><a href="{% url 'home' %}">Home</a></li>
+          <li class="current">Dashboard</li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+
+  <section class="dashboard-section">
+    <div class="container">
+
+      <!-- Stats Row -->
+      <div class="row g-4 mb-5">
+        <div class="col-lg-3 col-md-6">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="bi bi-door-open"></i></div>
+            <div class="stat-info">
+              <h3>{{ total_rooms }}</h3>
+              <p>Total Rooms</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="bi bi-calendar-check"></i></div>
+            <div class="stat-info">
+              <h3>{{ total_bookings }}</h3>
+              <p>Total Bookings</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="bi bi-clock-history"></i></div>
+            <div class="stat-info">
+              <h3>{{ pending_bookings }}</h3>
+              <p>Pending Bookings</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="bi bi-envelope"></i></div>
+            <div class="stat-info">
+              <h3>{{ unread_messages }}</h3>
+              <p>Unread Messages</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <ul class="nav dashboard-tabs" id="dashboardTabs">
+        <li class="nav-item">
+          <a class="nav-link active" data-bs-toggle="tab" href="#rooms-tab">
+            <i class="bi bi-door-open me-2"></i>Rooms
+            <span class="badge bg-secondary ms-1">{{ total_rooms }}</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-bs-toggle="tab" href="#bookings-tab">
+            <i class="bi bi-calendar-check me-2"></i>Bookings
+            <span class="badge bg-secondary ms-1">{{ total_bookings }}</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" data-bs-toggle="tab" href="#messages-tab">
+            <i class="bi bi-envelope me-2"></i>Messages
+            {% if unread_messages > 0 %}
+            <span class="badge bg-warning text-dark ms-1">{{ unread_messages }}</span>
+            {% endif %}
+          </a>
+        </li>
+      </ul>
+
+      <div class="tab-content">
+
+        <!-- ── ROOMS TAB ─────────────────────────────────────── -->
+        <div class="tab-pane fade show active" id="rooms-tab">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">All Rooms</h5>
+            <a href="{% url 'dashboard_add_room' %}" class="btn-add">
+              <i class="bi bi-plus-lg"></i> Add New Room
+            </a>
+          </div>
+
+          {% if rooms %}
+          <div class="dashboard-table table-responsive">
+            <table class="table mb-0">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Room Name</th>
+                  <th>Type</th>
+                  <th>Price / Night</th>
+                  <th>Capacity</th>
+                  <th>Status</th>
+                  <th>Featured</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for room in rooms %}
+                <tr>
+                  <td>{{ forloop.counter }}</td>
+                  <td><strong>{{ room.name }}</strong></td>
+                  <td>{{ room.get_room_type_display }}</td>
+                  <td><strong>${{ room.price_per_night }}</strong></td>
+                  <td>{{ room.capacity }} guests</td>
+                  <td>
+                    {% if room.is_available %}
+                      <span class="badge-available">Available</span>
+                    {% else %}
+                      <span class="badge-unavailable">Unavailable</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if room.is_featured %}
+                      <i class="bi bi-star-fill text-warning"></i>
+                    {% else %}
+                      <i class="bi bi-star text-muted"></i>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <div class="d-flex gap-2">
+                      <a href="{% url 'dashboard_edit_room' room.pk %}" class="btn-edit">
+                        <i class="bi bi-pencil"></i> Edit
+                      </a>
+                      <button class="btn-delete"
+                        onclick="confirmDelete('{% url 'dashboard_delete_room' room.pk %}', '{{ room.name }}')">
+                        <i class="bi bi-trash"></i> Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="empty-state">
+            <i class="bi bi-door-closed"></i>
+            <p>No rooms yet. <a href="{% url 'dashboard_add_room' %}">Add your first room.</a></p>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- ── BOOKINGS TAB ──────────────────────────────────── -->
+        <div class="tab-pane fade" id="bookings-tab">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">All Bookings</h5>
+          </div>
+
+          {% if bookings %}
+          <div class="dashboard-table table-responsive">
+            <table class="table mb-0">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Guest</th>
+                  <th>Email</th>
+                  <th>Room</th>
+                  <th>Check In</th>
+                  <th>Check Out</th>
+                  <th>Guests</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for booking in bookings %}
+                <tr>
+                  <td>{{ forloop.counter }}</td>
+                  <td><strong>{{ booking.guest_name }}</strong></td>
+                  <td>{{ booking.guest_email }}</td>
+                  <td>{{ booking.room.name }}</td>
+                  <td>{{ booking.check_in }}</td>
+                  <td>{{ booking.check_out }}</td>
+                  <td>{{ booking.guest_count }}</td>
+                  <td>
+                    <span class="badge-{{ booking.status }}">
+                      {{ booking.get_status_display }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="d-flex gap-2">
+                      <a href="{% url 'dashboard_edit_booking' booking.pk %}" class="btn-edit">
+                        <i class="bi bi-pencil"></i> Edit
+                      </a>
+                      <button class="btn-delete"
+                        onclick="confirmDelete('{% url 'dashboard_delete_booking' booking.pk %}', '{{ booking.guest_name }}\'s booking')">
+                        <i class="bi bi-trash"></i> Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="empty-state">
+            <i class="bi bi-calendar-x"></i>
+            <p>No bookings yet.</p>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- ── MESSAGES TAB ──────────────────────────────────── -->
+        <div class="tab-pane fade" id="messages-tab">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">Contact Messages</h5>
+          </div>
+
+          {% if messages_list %}
+          <div class="dashboard-table table-responsive">
+            <table class="table mb-0">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Subject</th>
+                  <th>Message</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for msg in messages_list %}
+                <tr {% if not msg.is_read %}style="font-weight:600;"{% endif %}>
+                  <td>{{ forloop.counter }}</td>
+                  <td>{{ msg.name }}</td>
+                  <td>{{ msg.email }}</td>
+                  <td>{{ msg.subject }}</td>
+                  <td><div class="message-preview">{{ msg.message }}</div></td>
+                  <td>{{ msg.created_at|date:"M d, Y" }}</td>
+                  <td>
+                    {% if msg.is_read %}
+                      <span class="badge-read">Read</span>
+                    {% else %}
+                      <span class="badge-unread">Unread</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <div class="d-flex gap-2">
+                      <a href="{% url 'dashboard_view_message' msg.pk %}" class="btn-edit">
+                        <i class="bi bi-eye"></i> View
+                      </a>
+                      <button class="btn-delete"
+                        onclick="confirmDelete('{% url 'dashboard_delete_message' msg.pk %}', 'message from {{ msg.name }}')">
+                        <i class="bi bi-trash"></i> Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="empty-state">
+            <i class="bi bi-inbox"></i>
+            <p>No messages yet.</p>
+          </div>
+          {% endif %}
+        </div>
+
+      </div><!-- end tab-content -->
+    </div>
+  </section>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-exclamation-triangle me-2"></i>Confirm Delete</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <p>Are you sure you want to delete <strong id="deleteItemName"></strong>?</p>
+          <p class="text-muted mb-0">This action cannot be undone.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <form id="deleteForm" method="POST" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+              <i class="bi bi-trash me-1"></i>Yes, Delete
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function confirmDelete(url, itemName) {
+    document.getElementById('deleteItemName').textContent = itemName;
+    document.getElementById('deleteForm').action = url;
+    new bootstrap.Modal(document.getElementById('deleteModal')).show();
+  }
+</script>
+{% endblock %}

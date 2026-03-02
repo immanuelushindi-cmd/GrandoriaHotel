@@ -1,0 +1,235 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ room.name }} - Grandoria Hotel{% endblock %}
+{% block body_class %}room-details-page{% endblock %}
+
+{% block content %}
+
+  <!-- Page Title -->
+  <div class="page-title light-background">
+    <div class="container d-lg-flex justify-content-between align-items-center">
+      <h1 class="mb-2 mb-lg-0">Room Details</h1>
+      <nav class="breadcrumbs">
+        <ol>
+          <li><a href="{% url 'home' %}">Home</a></li>
+          <li><a href="{% url 'rooms' %}">Rooms</a></li>
+          <li class="current">{{ room.name }}</li>
+        </ol>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Room Details Section -->
+  <section id="room-details" class="room-details section">
+    <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+      <!-- Room Header -->
+      <div class="row align-items-center mb-5">
+        <div class="col-lg-7" data-aos="fade-right" data-aos-delay="200">
+          <div class="room-header-image">
+            {% if room.image %}
+              <img src="{{ room.image.url }}" alt="{{ room.name }}" class="img-fluid rounded">
+            {% else %}
+              <img src="{% static 'assets/img/hotel/room-15.webp' %}" alt="{{ room.name }}" class="img-fluid rounded">
+            {% endif %}
+            <div class="room-badge">
+              <span class="text-white">{{ room.get_room_type_display }}</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-5" data-aos="fade-left" data-aos-delay="300">
+          <div class="room-header-content">
+            <div class="room-rating mb-3">
+              <span class="rating-score">4.8</span>
+              <div class="stars">
+                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+              </div>
+            </div>
+            <h1 class="room-title">{{ room.name }}</h1>
+            <p class="room-tagline">{{ room.description|truncatewords:20 }}</p>
+            <div class="room-capacity mb-4">
+              <div class="capacity-item">
+                <i class="bi bi-people"></i>
+                <span>Up to {{ room.capacity }} guests</span>
+              </div>
+              {% if room.size_sqft %}
+              <div class="capacity-item">
+                <i class="bi bi-grid"></i>
+                <span>{{ room.size_sqft }} sq ft</span>
+              </div>
+              {% endif %}
+              {% if room.view_type %}
+              <div class="capacity-item">
+                <i class="bi bi-eye"></i>
+                <span>{{ room.get_view_type_display }}</span>
+              </div>
+              {% endif %}
+            </div>
+            <div class="room-price">
+              <span class="price-amount">${{ room.price_per_night }}</span>
+              <span class="price-period">per night</span>
+            </div>
+            <a href="{% url 'booking' %}?room={{ room.pk }}" class="btn btn-book-now mt-3">Book Now</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Room Description -->
+      <div class="row mb-5">
+        <div class="col-lg-8" data-aos="fade-up" data-aos-delay="200">
+          <div class="room-description">
+            <h3 class="section-subtitle">Room Overview</h3>
+            <p>{{ room.description }}</p>
+          </div>
+        </div>
+        <div class="col-lg-4" data-aos="fade-up" data-aos-delay="300">
+          <div class="highlight-box">
+            <div class="highlight-icon"><i class="bi bi-star"></i></div>
+            <h4>Premium Experience</h4>
+            <p>"Absolutely stunning room! The service was impeccable and every detail was crafted to perfection."</p>
+            <div class="quote-author"><span>— Verified Guest</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Amenities -->
+      <div class="room-amenities mb-5" data-aos="fade-up" data-aos-delay="200">
+        <h3 class="section-subtitle mb-4">Room Amenities</h3>
+        <div class="row">
+          <div class="col-lg-3 col-md-6 mb-4">
+            <div class="amenity-category">
+              <h5>Sleeping</h5>
+              <ul>
+                <li><i class="bi bi-check2"></i> King size bed</li>
+                <li><i class="bi bi-check2"></i> Premium linens</li>
+                <li><i class="bi bi-check2"></i> Memory foam pillows</li>
+                <li><i class="bi bi-check2"></i> Blackout curtains</li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6 mb-4">
+            <div class="amenity-category">
+              <h5>Technology</h5>
+              <ul>
+                <li><i class="bi bi-check2"></i> High-speed WiFi</li>
+                <li><i class="bi bi-check2"></i> 55" Smart TV</li>
+                <li><i class="bi bi-check2"></i> Bluetooth speakers</li>
+                <li><i class="bi bi-check2"></i> USB charging ports</li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6 mb-4">
+            <div class="amenity-category">
+              <h5>Comfort</h5>
+              <ul>
+                <li><i class="bi bi-check2"></i> Climate control</li>
+                <li><i class="bi bi-check2"></i> Mini refrigerator</li>
+                <li><i class="bi bi-check2"></i> Coffee machine</li>
+                <li><i class="bi bi-check2"></i> Safe deposit box</li>
+              </ul>
+            </div>
+          </div>
+          <div class="col-lg-3 col-md-6 mb-4">
+            <div class="amenity-category">
+              <h5>Bathroom</h5>
+              <ul>
+                <li><i class="bi bi-check2"></i> Marble bathroom</li>
+                <li><i class="bi bi-check2"></i> Rain shower</li>
+                <li><i class="bi bi-check2"></i> Luxury toiletries</li>
+                <li><i class="bi bi-check2"></i> Heated floors</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Policies tabs -->
+      <div class="room-tabs mb-5" data-aos="fade-up">
+        <ul class="nav nav-tabs" id="roomTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#policies" type="button">Policies</button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#services" type="button">Services</button>
+          </li>
+        </ul>
+        <div class="tab-content">
+          <div class="tab-pane fade show active" id="policies">
+            <div class="tab-content-wrapper">
+              <div class="row">
+                <div class="col-md-4">
+                  <h6>Check-in / Check-out</h6>
+                  <p>Check-in: 3:00 PM<br>Check-out: 11:00 AM</p>
+                </div>
+                <div class="col-md-4">
+                  <h6>Cancellation</h6>
+                  <p>Free cancellation up to 24 hours before arrival</p>
+                </div>
+                <div class="col-md-4">
+                  <h6>Pets</h6>
+                  <p>Pet-friendly with additional fee</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="tab-pane fade" id="services">
+            <div class="tab-content-wrapper">
+              <div class="row">
+                <div class="col-md-4">
+                  <h6>Concierge</h6>
+                  <p>24/7 concierge service for reservations and recommendations</p>
+                </div>
+                <div class="col-md-4">
+                  <h6>Room Service</h6>
+                  <p>Available 6:00 AM – 11:00 PM daily</p>
+                </div>
+                <div class="col-md-4">
+                  <h6>Housekeeping</h6>
+                  <p>Daily housekeeping included</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Other Rooms -->
+      {% if other_rooms %}
+      <div class="related-rooms mt-5" data-aos="fade-up">
+        <h3 class="section-subtitle mb-4">You Might Also Like</h3>
+        <div class="row g-4">
+          {% for r in other_rooms %}
+          <div class="col-lg-4 col-md-6">
+            <div class="room-card">
+              <div class="room-image">
+                {% if r.image %}
+                  <img src="{{ r.image.url }}" alt="{{ r.name }}" class="img-fluid">
+                {% else %}
+                  <img src="{% static 'assets/img/hotel/room-6.webp' %}" alt="{{ r.name }}" class="img-fluid">
+                {% endif %}
+              </div>
+              <div class="room-content">
+                <h3>{{ r.name }}</h3>
+                <div class="room-footer">
+                  <div class="room-price">
+                    <span class="price-from">From</span>
+                    <span class="price-amount">${{ r.price_per_night }}</span>
+                    <span class="price-period">/ night</span>
+                  </div>
+                  <a href="{% url 'room_detail' r.pk %}" class="btn-room-details">View</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </section>
+
+{% endblock %}
